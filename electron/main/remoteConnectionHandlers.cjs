@@ -2137,7 +2137,12 @@ function registerRemoteConnectionHandlers(registerIpcHandler) {
         'IFS= read -r _shelldesk_root_password || true;',
         `${baseCommand};`,
         'else',
-        `su - root -c ${escapeShellSingleQuotedArg(baseCommand)};`,
+        'IFS= read -r _shelldesk_root_password || exit 43;',
+        'if command -v sudo >/dev/null 2>&1; then',
+        `  { printf "%s\\n" "$_shelldesk_root_password"; cat -; } | sudo -S -p '' sh -c ${escapeShellSingleQuotedArg(baseCommand)};`,
+        'else',
+        `  su - root -c ${escapeShellSingleQuotedArg(baseCommand)};`,
+        'fi',
         'fi',
       ].join(' ');
     }
